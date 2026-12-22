@@ -32,12 +32,13 @@ public final class BunnyTicksCheck
     private static BufferedImage frame(BunnyTicksOverlay overlay, int stage, int scale, boolean effects, int count)
     {
         int side = 40 * scale;
-        BufferedImage image = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
+        int w = side + (count > 0 ? 12 * scale : 0);
+        BufferedImage image = new BufferedImage(w, side, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         try
         {
             Dimension bounds = overlay.paintFrame(g, stage, scale, effects, count);
-            require(bounds.equals(new Dimension(side, side)), "Unstable drag bounds");
+            require(bounds.equals(new Dimension(w, side)), "Unstable drag bounds");
         }
         finally
         {
@@ -49,7 +50,7 @@ public final class BunnyTicksCheck
     private static int fingerprint(BufferedImage img)
     {
         int w = img.getWidth();
-        return Arrays.hashCode(img.getRGB(0, 0, w, w, null, 0, w));
+        return Arrays.hashCode(img.getRGB(0, 0, w, img.getHeight(), null, 0, w));
     }
 
     private static int top(BufferedImage img)
@@ -141,6 +142,7 @@ public final class BunnyTicksCheck
                 }
             }
         }
+        PetChecks.run();
         System.out.println("Bunny Ticks checks passed. Event bus, resets, timing, badges and all sprite scales.");
     }
 }
