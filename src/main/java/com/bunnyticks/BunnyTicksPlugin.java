@@ -13,8 +13,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 
 @PluginDescriptor(
     name = "Bunny Ticks",
-    description = "A little pink pixel bunny hops once per game tick",
-    tags = {"metronome", "tick", "counter", "rabbit", "pink", "timing"}
+    description = "A pixel pet hops once per game tick. Choose a bunny, bear, snail, penguin or bee.",
+    tags = {"metronome", "tick", "counter", "rabbit", "pink", "timing", "pets"}
 )
 public class BunnyTicksPlugin extends Plugin
 {

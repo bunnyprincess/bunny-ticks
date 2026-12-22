@@ -8,12 +8,45 @@ import net.runelite.client.config.Range;
 @ConfigGroup("bunny-ticks")
 public interface BunnyTicksConfig extends Config
 {
+    enum Pet
+    {
+        BUNNY("Bunny"),
+        BEAR("Bear"),
+        SNAIL("Snail"),
+        PENGUIN("Penguin"),
+        BEE("Bee");
+
+        private final String label;
+
+        Pet(String label)
+        {
+            this.label = label;
+        }
+
+        @Override
+        public String toString()
+        {
+            return label;
+        }
+    }
+
+    @ConfigItem(
+        keyName = "pet",
+        name = "Pets",
+        description = "Choose the skin for your tick counter.",
+        position = 0
+    )
+    default Pet pet()
+    {
+        return Pet.BUNNY;
+    }
+
     @Range(min = 1, max = 4)
     @ConfigItem(
         keyName = "scale",
-        name = "Bunny size",
+        name = "Pet size",
         description = "Each step adds 40 pixels. The default size is 80 by 80.",
-        position = 0
+        position = 1
     )
     default int scale()
     {
@@ -24,7 +57,7 @@ public interface BunnyTicksConfig extends Config
         keyName = "sparkles",
         name = "Heart and sparkles",
         description = "Show a little heart and two sparkles at takeoff.",
-        position = 1
+        position = 2
     )
     default boolean sparkles()
     {
@@ -34,8 +67,8 @@ public interface BunnyTicksConfig extends Config
     @ConfigItem(
         keyName = "showCount",
         name = "Show tick number",
-        description = "Count ticks in a little badge beside the bunny.",
-        position = 2
+        description = "Show the tick number beside your pet.",
+        position = 3
     )
     default boolean showCount()
     {
@@ -46,8 +79,8 @@ public interface BunnyTicksConfig extends Config
     @ConfigItem(
         keyName = "cycle",
         name = "Ticks per cycle",
-        description = "Restart the optional count after this many ticks. The bunny always hops once per tick.",
-        position = 3
+        description = "Restart the optional count after this many ticks. Your pet hops once per tick.",
+        position = 4
     )
     default int cycle()
     {

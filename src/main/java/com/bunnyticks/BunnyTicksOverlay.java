@@ -21,6 +21,7 @@ final class BunnyTicksOverlay extends Overlay
     private final BunnyTicksConfig config;
     private int scale;
     private Dimension size;
+    private Dimension sizeWithBadge;
     private BufferedImage hops;
     private BufferedImage counts;
 
@@ -58,24 +59,24 @@ final class BunnyTicksOverlay extends Overlay
             hops = enlarge(HOPS, nextScale);
             counts = enlarge(COUNTS, nextScale);
             scale = nextScale;
-            size = new Dimension(CELL * scale, CELL * scale);
+            int side = CELL * scale;
+            size = new Dimension(side, side);
+            sizeWithBadge = new Dimension(side + BADGE * scale, side);
         }
-
+        BunnyTicksConfig.Pet pet = config.pet();
         int width = CELL * scale;
         int x = frame * width;
-        graphics.drawImage(hops, 0, 0, width, width, x, 0, x + width, width, null);
-        if (sparkles)
-        {
-            graphics.drawImage(hops, 0, 0, width, width, x, width, x + width, 2 * width, null);
-        }
+        // The upper five rows are plain sprites. The lower five include sparkles.
+        int y = (pet.ordinal() + (sparkles ? 5 : 0)) * width;
+        graphics.drawImage(hops, 0, 0, width, width, x, y, x + width, y + width, null);
         if (number > 0)
         {
             int badge = BADGE * scale;
             int from = (number - 1) * badge;
-            graphics.drawImage(counts, width - badge, width - badge, width, width,
+            graphics.drawImage(counts, width, width - badge, width + badge, width,
                 from, 0, from + badge, badge, null);
         }
-        return size;
+        return number > 0 ? sizeWithBadge : size;
     }
 
     // Only rescale when the size setting changes. Never smooth the pixel edges.
