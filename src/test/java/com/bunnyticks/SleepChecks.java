@@ -3,6 +3,7 @@ package com.bunnyticks;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Locale;
 import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
@@ -61,12 +62,19 @@ final class SleepChecks implements BunnyTicksConfig
         }
     }
 
+    private static BufferedImage sleepStrip(Pet pet)
+    {
+        String path = "sleep-" + pet.name().toLowerCase(Locale.ROOT) + ".png";
+        BufferedImage strip = ImageUtil.loadImageResource(BunnyTicksOverlay.class, path);
+        check(strip.getHeight() == 40 && strip.getWidth() == 36 * 40, "Wrong sleep strip size for " + pet);
+        return strip;
+    }
+
     private void exercise()
     {
-        BufferedImage naps = ImageUtil.loadImageResource(BunnyTicksOverlay.class, "sleep.png");
         BufferedImage hops = ImageUtil.loadImageResource(BunnyTicksOverlay.class, "hops.png");
         BufferedImage counts = ImageUtil.loadImageResource(BunnyTicksOverlay.class, "counts.png");
-        check(naps.getHeight() == Pet.values().length * 40 && naps.getWidth() == 36 * 40, "Incomplete bedtime sheet");
+        check(BunnyTicksOverlay.class.getResource("sleep.png") == null, "Combined sleep sheet still bundled");
         BunnyTicksPlugin plugin = BunnyTicksCheck.createPlugin();
         BunnyTicksOverlay overlay = new BunnyTicksOverlay(plugin, this);
         EventBus bus = new EventBus(e -> { throw new AssertionError(e); });
@@ -84,26 +92,35 @@ final class SleepChecks implements BunnyTicksConfig
             for (Pet pet : Pet.values())
             {
                 choice = pet;
+                BufferedImage naps = sleepStrip(pet);
                 for (int i = 0; i < 36; ++i)
                 {
                     long now = start + step++ * frame;
                     fx = (i % 2 == 0);
                     count = false;
                     BufferedImage image = paint(overlay, now);
-                    compare(image, naps, i * 40, pet.ordinal() * 40, 0, 0, 40);
+                    compare(image, naps, i * 40, 0, 0, 0, 40);
                     fx = !fx;
                     count = true;
                     bus.post(new GameTick());
                     BufferedImage second = paint(overlay, now + frame - 1);
-                    compare(second, naps, i * 40, pet.ordinal() * 40, 0, 0, 40);
+                    compare(second, naps, i * 40, 0, 0, 0, 40);
                     compare(second, counts, 12 * (step % 4), 0, 40, 28, 12);
                 }
             }
         }
         count = false;
         zoom = 2;
+        // Switching pets during a nap must keep the animation clock running.
+        for (Pet pet : Pet.values())
+        {
+            choice = pet;
+            compare(paint(overlay, start + (step + 11) * frame), sleepStrip(pet), 11 * 40, 0, 0, 0, 40);
+        }
+        choice = Pet.DOG;
+        BufferedImage dog = sleepStrip(choice);
         long later = start + 9999 * loop;
-        compare(paint(overlay, later), naps, 0, Pet.DOG.ordinal() * 40, 0, 0, 40);
+        compare(paint(overlay, later), dog, 0, 0, 0, 0, 40);
         sleep = false;
         compare(paint(overlay, later), hops, 12 * 40, Pet.DOG.ordinal() * 40, 0, 0, 40);
         fx = true;
@@ -111,13 +128,13 @@ final class SleepChecks implements BunnyTicksConfig
         bus.post(new GameTick());
         compare(paint(overlay, before), hops, 0, (Pet.values().length + Pet.DOG.ordinal()) * 40, 0, 0, 40);
         sleep = true;
-        compare(paint(overlay, before), naps, 0, Pet.DOG.ordinal() * 40, 0, 0, 40);
+        compare(paint(overlay, before), dog, 0, 0, 0, 0, 40);
         GameStateChanged event = new GameStateChanged();
         event.setGameState(GameState.LOGIN_SCREEN);
         bus.post(event);
         check(overlay.renderAt(null, before) == null, "Overlay persisted on logout");
         bus.post(new GameTick());
-        compare(paint(overlay, before + frame * 11), naps, 0, Pet.DOG.ordinal() * 40, 0, 0, 40);
+        compare(paint(overlay, before + frame * 11), dog, 0, 0, 0, 0, 40);
         bus.unregister(plugin);
     }
 
