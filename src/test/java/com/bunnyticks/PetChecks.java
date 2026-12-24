@@ -24,13 +24,13 @@ final class PetChecks implements BunnyTicksConfig
     {
         PetChecks settings = new PetChecks();
         BunnyTicksConfig defaults = new BunnyTicksConfig() {};
-        if (defaults.pet() != Pet.BUNNY || Pet.values().length != 5)
+        if (defaults.pet() != Pet.BUNNY || Pet.values().length != 6)
         {
             throw new AssertionError("Unexpected pet selection or default");
         }
 
         BufferedImage sheet = ImageUtil.loadImageResource(BunnyTicksOverlay.class, "hops.png");
-        BunnyTicksPlugin plugin = new BunnyTicksPlugin();
+        BunnyTicksPlugin plugin = BunnyTicksCheck.createPlugin();
         BunnyTicksOverlay overlay = new BunnyTicksOverlay(plugin, settings);
         for (int scale = 1; scale <= 4; scale++)
         {

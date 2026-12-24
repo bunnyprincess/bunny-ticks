@@ -65,9 +65,16 @@ public final class BunnyTicksCheck
         throw new AssertionError("Empty sprite");
     }
 
+    static BunnyTicksPlugin createPlugin()
+    {
+        BunnyTicksPlugin p = new BunnyTicksPlugin();
+        p.client = AutoChecks.client(() -> 0L);
+        return p;
+    }
+
     public static void main(String[] args)
     {
-        BunnyTicksPlugin plugin = new BunnyTicksPlugin();
+        BunnyTicksPlugin plugin = BunnyTicksCheck.createPlugin();
         BunnyTicksConfig defaults = new BunnyTicksConfig() {};
         BunnyTicksOverlay overlay = new BunnyTicksOverlay(plugin, defaults);
         EventBus bus = new EventBus(e -> { throw new AssertionError(e); });
@@ -108,7 +115,7 @@ public final class BunnyTicksCheck
             g.dispose();
         }
 
-        BunnyTicksPlugin.Beat testBeat = new BunnyTicksPlugin.Beat(0L, 0L);
+        BunnyTicksPlugin.Beat testBeat = new BunnyTicksPlugin.Beat(0L, null, 0L);
         require(testBeat.frame(0) == 0 && testBeat.frame(34_000_000) == 1, "Takeoff timing");
         require(testBeat.frame(408_000_000) == 12 && testBeat.frame(7_000_000_000L) == 12,
             "The animation restarted without a tick");
@@ -143,6 +150,8 @@ public final class BunnyTicksCheck
             }
         }
         PetChecks.run();
+        SleepChecks.run();
+        AutoChecks.run();
         System.out.println("Bunny Ticks checks passed. Event bus, resets, timing, badges and all sprite scales.");
     }
 }
